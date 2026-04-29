@@ -1,4 +1,5 @@
 import { pool } from "../db/db.js";
+import { cadastrarTransacaoFromIAData, validarDadosIA } from "../service/transacaoService.js";
 
 // Listar todas as transações do banco
 export async function listarTransacoes(req, res) {
@@ -10,13 +11,13 @@ export async function listarTransacoes(req, res) {
     contas.nome AS conta,
     categoria.nome_categoria AS categoria,
     valor
-FROM transacoes
-JOIN users 
-    ON transacoes.user_id = users.id
-JOIN contas 
-    ON transacoes.conta_id = contas.id
-JOIN categoria 
-    ON transacoes.categoria_id = categoria.id;
+        FROM transacoes
+        JOIN users 
+            ON transacoes.user_id = users.id
+        JOIN contas 
+            ON transacoes.conta_id = contas.id
+        JOIN categoria 
+            ON transacoes.categoria_id = categoria.id;
 `);
         return res.status(200).json(result);
 
@@ -101,6 +102,37 @@ export async function cadastrarTransancao(req, res) {
     } catch (err) {
         return res.status(500).json({
             message: 'Erro no servidor',
+            error: err.message
+        })
+    }
+}
+
+// Função para Cadastrar Transação a partir dos dados da IA
+export async function cadastrarTransacaoFromIA(req, res) {
+    try {
+        const { user_id, iaData } = req.body;
+
+        // Validar user_id
+        if (!user_id) {
+            return res.status(400).json({ message: "user_id é obrigatorio" })
+        }
+
+        // Validar dados da IA
+        try {
+            validarDadosIA(iaData);
+        } catch (validationError) {
+            return res.status(400).json({ message: validationError.message });
+        }
+
+        // Cadastrar transação usando o service
+        const resultado = await cadastrarTransacaoFromIAData(user_id, iaData);
+        console.log(`Resultado ${resultado}`);
+
+        return res.status(201).json(resultado);
+
+    } catch (err) {
+        return res.status(500).json({
+            message: 'Erro ao processar transação',
             error: err.message
         })
     }

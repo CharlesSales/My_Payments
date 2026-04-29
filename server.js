@@ -7,6 +7,7 @@ import routerCategoria from './routes/categoria.js';
 import routerContas from './routes/contas.js';
 import routerTransacoes from './routes/transacoes.js';
 import routerRelatorio from './routes/relatorio.js';
+import routerChat from './routes/chat.js';
 
 dotenv.config()
 
@@ -29,6 +30,7 @@ app.use('/api', routerCategoria);
 app.use('/api', routerContas);
 app.use('/api', routerTransacoes);
 app.use('/api', routerRelatorio);
+app.use('/api', routerChat);
 
 
 app.listen(porta, () => {
